@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bambuia | Automatización de comprobantes por WhatsApp</title>
+  <meta name="description" content="Solución de Bambuia para automatizar el registro de comprobantes de transferencias enviados por WhatsApp. Menos carga manual, menos errores y más control operativo." />
+  <style>
+    :root {
+      --green-900: #0f3f2a;
+      --green-800: #164b34;
+      --green-700: #1e6545;
+      --green-600: #2e8a61;
+      --green-100: #eaf5ef;
+      --green-50: #f5fbf8;
+      --gray-950: #101413;
+      --gray-800: #2b3230;
+      --gray-600: #5f6966;
+      --gray-300: #dfe6e3;
+      --gray-200: #edf1ef;
+      --gray-100: #f7f9f8;
+      --white: #ffffff;
+      --shadow: 0 20px 60px rgba(15, 63, 42, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --container: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--gray-950);
+      background: var(--white);
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100% - 40px, var(--container));
+      margin: 0 auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--green-900);
+      font-size: 1.35rem;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-900), var(--green-600));
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(15, 63, 42, 0.20);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--green-800);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      color: var(--white);
+      background: var(--green-800);
+      box-shadow: 0 14px 30px rgba(22, 75, 52, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-900);
+    }
+
+    .btn-secondary {
+      color: var(--green-900);
+      background: var(--white);
+      border-color: var(--gray-300);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 86px 0 72px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(46, 138, 97, 0.22), transparent 30%),
+        linear-gradient(180deg, var(--green-50), var(--white));
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 52px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--green-800);
+      background: var(--green-100);
+      border: 1px solid rgba(46, 138, 97, 0.18);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: clamp(2.45rem, 5vw, 4.9rem);
+      line-height: 0.98;
+      letter-spacing: -0.065em;
+      margin-bottom: 24px;
+      color: var(--gray-950);
+    }
+
+    .hero p {
+      max-width: 650px;
+      font-size: clamp(1.05rem, 2vw, 1.27rem);
+      color: var(--gray-600);
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-note {
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .hero-card {
+      background: var(--green-900);
+      color: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -80px -80px auto auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mock-window {
+      position: relative;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .mock-top {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .flow-item {
+      background: var(--white);
+      color: var(--gray-950);
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .flow-item span:first-child {
+      font-weight: 800;
+    }
+
+    .status {
+      color: var(--green-800);
+      background: var(--green-100);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 850;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.4rem;
+      letter-spacing: -0.04em;
+    }
+
+    .metric small {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    section {
+      padding: 82px 0;
+    }
+
+    .section-head {
+      max-width: 760px;
+      margin-bottom: 34px;
+    }
+
+    .label {
+      color: var(--green-700);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3.6vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      color: var(--gray-600);
+      font-size: 1.06rem;
+    }
+
+    .grid-4,
+    .grid-3,
+    .grid-2 {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(16, 20, 19, 0.04);
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--gray-600);
+    }
+
+    .problem .card {
+      min-height: 178px;
+    }
+
+    .number {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--green-100);
+      color: var(--green-800);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .solution {
+      background: var(--gray-100);
+    }
+
+    .step-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 210px;
+    }
+
+    .step-card::after {
+      content: attr(data-step);
+      position: absolute;
+      right: 18px;
+      bottom: -26px;
+      color: rgba(30, 101, 69, 0.08);
+      font-size: 6.5rem;
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: -0.08em;
+    }
+
+    .no-change {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border-left: 5px solid var(--green-700);
+      background: var(--white);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      color: var(--gray-800);
+      box-shadow: 0 12px 34px rgba(16, 20, 19, 0.04);
+    }
+
+    .benefit {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .icon {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--green-100);
+      display: grid;
+      place-items: center;
+      color: var(--green-800);
+      font-weight: 900;
+    }
+
+    .impact-wrap {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .impact-panel {
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      box-shadow: var(--shadow);
+    }
+
+    .impact-panel h2 {
+      color: var(--white);
+      margin-bottom: 18px;
+    }
+
+    .impact-panel p {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 1.1rem;
+    }
+
+    .impact-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .impact-list .card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .quote {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 1.25rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+    }
+
+    .personalization {
+      background: var(--green-50);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .chip {
+      border: 1px solid rgba(46, 138, 97, 0.22);
+      background: var(--white);
+      color: var(--green-900);
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-weight: 750;
+      font-size: 0.93rem;
+    }
+
+    .cta-final {
+      padding: 82px 0;
+      background: var(--green-900);
+      color: var(--white);
+    }
+
+    .cta-box {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .cta-final h2 {
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .cta-final p {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .contact-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .contact-card small {
+      display: block;
+      color: rgba(255, 255, 255, 0.64);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 850;
+      font-size: 0.75rem;
+    }
+
+    .contact-card a.email {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 850;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .contact-card .btn {
+      width: 100%;
+      background: var(--white);
+      color: var(--green-900);
+    }
+
+    .footer {
+      padding: 26px 0;
+      color: rgba(255, 255, 255, 0.58);
+      background: var(--green-900);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .impact-wrap,
+      .cta-box {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(100% - 28px, var(--container));
+      }
+
+      .nav {
+        min-height: 68px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 58px 0 50px;
+      }
+
+      section,
+      .cta-final {
+        padding: 58px 0;
+      }
+
+      .grid-4,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions {
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .card,
+      .impact-panel,
+      .contact-card,
+      .hero-card {
+        padding: 20px;
+      }
+
+      h1 {
+        letter-spacing: -0.055em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Bambuia">
+        <span class="logo-mark">B</span>
+        <span>Bambuia</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#problema">Problema</a>
+        <a href="#solucion">Solución</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="btn btn-primary" href="mailto:clientes@bambuia.com.ar?subject=Quiero%20solicitar%20una%20demo">Solicitar demo</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Automatización operativa para equipos con volumen</div>
+          <h1 id="hero-title">Estás perdiendo horas cargando comprobantes a mano</h1>
+          <p>Bambuia tiene una solución que automatiza el registro de comprobantes de transferencias enviados por WhatsApp. Toma la información, la ordena, detecta casos dudosos y la deja lista para trabajar.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="mailto:clientes@bambuia.com.ar?subject=Quiero%20agendar%20una%20demo">Agendar llamada</a>
+            <a class="btn btn-secondary" href="#solucion">Ver cómo funciona</a>
+          </div>
+          <div class="hero-note">No cambia el circuito del cliente. Automatiza la parte repetitiva.</div>
+        </div>
+
+        <aside class="hero-card" aria-label="Vista resumida del proceso automatizado">
+          <div class="mock-window">
+            <div class="mock-top" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <div class="flow-item">
+              <span>Comprobante recibido</span>
+              <span class="status">WhatsApp</span>
+            </div>
+            <div class="flow-item">
+              <span>Datos extraídos</span>
+              <span class="status">OK</span>
+            </div>
+            <div class="flow-item">
+              <span>Validación</span>
+              <span class="status">Sin duplicados</span>
+            </div>
+            <div class="flow-item">
+              <span>Registro en planilla</span>
+              <span class="status">Listo</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><strong>Menos</strong><small>carga manual</small></div>
+            <div class="metric"><strong>Más</strong><small>control</small></div>
+            <div class="metric"><strong>Mejor</strong><small>trazabilidad</small></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="problem" id="problema" aria-labelledby="problema-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="label">El problema</div>
+          <h2 id="problema-title">El registro manual no escala</h2>
+          <p>Cuando el volumen crece, copiar datos desde capturas o PDFs deja de ser una tarea simple: se vuelve una fuente constante de demoras, errores y retrabajo.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <div class="number">1</div>
+            <h3>Horas perdidas en carga manual</h3>
+            <p>Revisar mensajes, abrir archivos, copiar importes, fechas y datos consume tiempo operativo todos los días.</p>
+          </article>
+          <article class="card">
+            <div class="number">2</div>
+            <h3>Errores y duplicados</h3>
+            <p>Un comprobante puede enviarse más de una vez o cargarse con datos incompletos, mal leídos o fuera de criterio.</p>
+          </article>
+          <article class="card">
+            <div class="number">3</div>
+            <h3>Información desordenada</h3>
+            <p>Los archivos quedan dispersos entre grupos, chats y teléfonos. Después cuesta controlar qué se registró y qué falta.</p>
+          </article>
+          <article class="card">
+            <div class="number">4</div>
+            <h3>Reportes manuales</h3>
+            <p>Los cierres y resúmenes dependen de planillas armadas a mano. Llegan tarde y arrastran el desgaste del día.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="solution" id="solucion" aria-labelledby="solucion-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="label">La solución</div>
+          <h2 id="solucion-title">De WhatsApp a la planilla, sin copiar y pegar</h2>
+          <p>La solución se monta sobre el circuito actual. El equipo sigue recibiendo comprobantes como siempre; lo que cambia es quién hace la carga repetitiva.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card step-card" data-step="1">
+            <div class="number">1</div>
+            <h3>Recibe comprobantes</h3>
+            <p>Toma imágenes o PDFs enviados por WhatsApp desde los grupos o canales definidos.</p>
+          </article>
+          <article class="card step-card" data-step="2">
+            <div class="number">2</div>
+            <h3>Extrae datos</h3>
+            <p>Identifica información clave como fecha, monto, banco, cuenta, emisor, destino y número de operación.</p>
+          </article>
+          <article class="card step-card" data-step="3">
+            <div class="number">3</div>
+            <h3>Valida errores y duplicados</h3>
+            <p>Controla operaciones repetidas, datos faltantes y casos con baja confianza antes de registrarlos.</p>
+          </article>
+          <article class="card step-card" data-step="4">
+            <div class="number">4</div>
+            <h3>Registra en planilla</h3>
+            <p>Actualiza una Google Sheet con los campos definidos y deja separados los casos que requieren revisión.</p>
+          </article>
+        </div>
+
+        <div class="no-change">
+          <strong>No obliga a cambiar el flujo de trabajo.</strong> Se adapta al modo en que el cliente ya recibe los comprobantes y ordena la operación desde ahí.
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" aria-labelledby="resultados-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="label">Resultados</div>
+          <h2 id="resultados-title">Beneficios concretos para la operación</h2>
+          <p>La mejora no está en “tener una automatización”. Está en dejar de perder tiempo en tareas repetidas y tener información confiable para decidir.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card benefit">
+            <div class="icon">✓</div>
+            <div>
+              <h3>Registro automático</h3>
+              <p>Los comprobantes válidos se cargan en la planilla con los campos necesarios para trabajar.</p>
+            </div>
+          </article>
+          <article class="card benefit">
+            <div class="icon">#</div>
+            <div>
+              <h3>Datos ordenados</h3>
+              <p>La información queda estructurada por fecha, monto, banco, cuenta, operación y los campos que use cada negocio.</p>
+            </div>
+          </article>
+          <article class="card benefit">
+            <div class="icon">!</div>
+            <div>
+              <h3>Menos errores</h3>
+              <p>Se reducen errores de tipeo, omisiones y registros duplicados por repetición de comprobantes.</p>
+            </div>
+          </article>
+          <article class="card benefit">
+            <div class="icon">?</div>
+            <div>
+              <h3>Casos dudosos separados</h3>
+              <p>Lo que no cumple reglas o tiene datos incompletos no se mezcla: queda marcado para revisión humana.</p>
+            </div>
+          </article>
+          <article class="card benefit">
+            <div class="icon">↗</div>
+            <div>
+              <h3>Reportes listos</h3>
+              <p>Puede generar resúmenes diarios, semanales o por período según la necesidad del equipo.</p>
+            </div>
+          </article>
+          <article class="card benefit">
+            <div class="icon">◎</div>
+            <div>
+              <h3>Mejor trazabilidad</h3>
+              <p>Los comprobantes, controles y registros quedan más fáciles de auditar cuando aparece una diferencia.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="impacto-title">
+      <div class="container impact-wrap">
+        <div class="impact-panel">
+          <div class="label" style="color: rgba(255,255,255,.72);">Impacto operativo</div>
+          <h2 id="impacto-title">Tu equipo deja de copiar datos y pasa a supervisar</h2>
+          <p>La automatización no reemplaza el criterio operativo: lo libera. Menos tiempo cargando, más tiempo controlando excepciones, cierres y prioridades.</p>
+          <div class="quote">Menos carga operativa. Mejor control. Cierres más simples.</div>
+        </div>
+        <div class="impact-list">
+          <article class="card">
+            <div class="icon">⏱</div>
+            <div>
+              <h3>Ahorro de tiempo</h3>
+              <p>Las tareas repetitivas pasan del equipo al sistema, especialmente en días de alto volumen.</p>
+            </div>
+          </article>
+          <article class="card">
+            <div class="icon">⚙</div>
+            <div>
+              <h3>Menos carga operativa</h3>
+              <p>El equipo se enfoca en revisar excepciones, no en transcribir comprobantes uno por uno.</p>
+            </div>
+          </article>
+          <article class="card">
+            <div class="icon">🔎</div>
+            <div>
+              <h3>Mejor control</h3>
+              <p>Los datos quedan ordenados, con reglas claras y alertas para lo que necesita intervención.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="personalization" aria-labelledby="personalizacion-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="label">Personalización</div>
+          <h2 id="personalizacion-title">No es una plantilla rígida</h2>
+          <p>La solución se configura según la operación real de cada cliente: bancos, cuentas, columnas, reglas, grupos de WhatsApp, criterios de revisión y frecuencia de reportes.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>Bancos y cuentas</h3>
+            <p>Permite definir entidades, cuentas válidas, destinatarios esperados y criterios de control.</p>
+          </article>
+          <article class="card">
+            <h3>Flujos del cliente</h3>
+            <p>Se adapta a cómo llegan los comprobantes y a quién necesita ver el resultado.</p>
+          </article>
+          <article class="card">
+            <h3>Reglas operativas</h3>
+            <p>Define cuándo registrar, cuándo separar para revisión y cuándo generar avisos o reportes.</p>
+          </article>
+        </div>
+
+        <div class="chips" aria-label="Ejemplos de adaptación">
+          <span class="chip">Mercado Pago</span>
+          <span class="chip">Naranja X</span>
+          <span class="chip">Galicia</span>
+          <span class="chip">Banco Macro</span>
+          <span class="chip">Brubank</span>
+          <span class="chip">BBVA</span>
+          <span class="chip">Santander</span>
+          <span class="chip">Otros bancos o plataformas</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-final" id="contacto" aria-labelledby="cta-title">
+      <div class="container cta-box">
+        <div>
+          <div class="label" style="color: rgba(255,255,255,.72);">Próximo paso</div>
+          <h2 id="cta-title">Veamos si aplica a tu operación</h2>
+          <p>En una llamada corta revisamos cómo reciben hoy los comprobantes, qué datos necesitan registrar y dónde están los puntos de pérdida de tiempo. Sin compromiso. Sin promesas raras.</p>
+        </div>
+        <div class="contact-card">
+          <small>Contacto</small>
+          <a class="email" href="mailto:clientes@bambuia.com.ar?subject=Consulta%20por%20automatizaci%C3%B3n%20de%20comprobantes">clientes@bambuia.com.ar</a>
+          <a class="btn" href="mailto:clientes@bambuia.com.ar?subject=Quiero%20agendar%20una%20demo&body=Hola%20Bambuia%2C%20quiero%20conocer%20la%20soluci%C3%B3n%20para%20automatizar%20comprobantes%20por%20WhatsApp.">Solicitar demo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Bambuia. Automatización operativa para operaciones reales.</span>
+      <span>Soluciones simples para tareas que no deberían consumir todo el día.</span>
+    </div>
+  </footer>
+</body>
+</html>
